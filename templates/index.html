@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Pro | Конвертор</title>
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            padding: 20px;
+        }
+
+        .main-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            margin-left: 4px;
+        }
+
+        select, input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: white;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(0, 242, 254, 0.2);
+        }
+
+        button {
+            width: 100%;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: #0f172a;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(0, 242, 254, 0.4);
+        }
+
+        .result-display {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 242, 254, 0.1);
+            border-radius: 16px;
+            text-align: center;
+            border: 1px dashed var(--primary);
+        }
+
+        .result-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .history-section {
+            margin-top: 40px;
+        }
+
+        .history-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .history-item:last-child { border: none; }
+
+        .curr-tag {
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="main-card">
+        <h1>Currency Pro</h1>
+        
+        <form method="post">
+            <div class="input-group">
+                <label>Сума для обміну</label>
+                <input type="number" name="amount" step="0.01" placeholder="0.00" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="input-group">
+                    <label>З валюти</label>
+                    <select name="from_currency">
+                        <option value="UAH">UAH</option>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>У валюту</label>
+                    <select name="to_currency">
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="UAH">UAH</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit">Конвертувати зараз</button>
+        </form>
+
+        {% if result %}
+        <div class="result-display">
+            <div style="font-size: 14px; color: #94a3b8; margin-bottom: 5px;">Ви отримаєте приблизно</div>
+            <div class="result-value">{{ result }} <span style="font-size: 18px;">{{ to_currency }}</span></div>
+        </div>
+        {% endif %}
+
+        <div class="history-section">
+            <div class="history-title">Останні транзакції</div>
+            
+            {% if history %}
+                {% for entry in history %}
+                <div class="history-item">
+                    <span>{{ entry.amount }}<span class="curr-tag">{{ entry.from_currency }}</span></span>
+                    <span style="color: #64748b;">→</span>
+                    <span style="font-weight: 600;">{{ entry.result }}<span class="curr-tag">{{ entry.to_currency }}</span></span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="color: #64748b; font-size: 14px; text-align: center; margin-top: 10px;">
+                    Тут з'являться ваші останні обміни
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
